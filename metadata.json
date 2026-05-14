@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "com.monty.fetchi",
+        "Name": "Fetchi",
+        "Description": "AI assistant widget",
+        "Icon": "applications-science",
+        "Version": "0.1",
+        "Category": "Utilities",
+        "ServiceTypes": ["Plasma/Applet"],
+        "Authors": [{ "Name": "Monty", "Email": "" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
