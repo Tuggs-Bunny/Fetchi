@@ -312,7 +312,7 @@ PlasmoidItem {
                 Column {
                     width: parent.width
                     visible: view === "thinking" || view === "response"
-                    topPadding: 14; leftPadding: 14; rightPadding: 14; bottomPadding: 14
+                    topPadding: 14
                     spacing: 0
 
                     Row {
@@ -336,54 +336,81 @@ PlasmoidItem {
                         }
                     }
 
-                    Text {
+                    // ── Response content: scroll area + separator + footer ──
+                    Column {
                         visible: view === "response"
-                        width: parent.width - 28; text: responseText
-                        font.pixelSize: 14; color: textMain
-                        wrapMode: Text.WordWrap; lineHeight: 1.7; bottomPadding: 12
-                    }
+                        width: parent.width
+                        spacing: 0
+                        topPadding: 0; bottomPadding: 14
 
-                    Rectangle {
-                        visible: view === "response" && !streaming
-                        width: parent.width - 28; height: 1
-                        color: Qt.rgba(69/255,71/255,90/255,0.5)
-                    }
+                        ScrollView {
+                            id: responseScroll
+                            width: parent.width - 28
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            height: Math.min(responseTextItem.implicitHeight, 200)
+                            clip: true
+                            background: null
+                            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                            ScrollBar.vertical.anchors.rightMargin: 6
 
-                    Item {
-                        visible: view === "response" && !streaming
-                        width: parent.width - 28; height: 40
-                        Rectangle {
-                            id: copyRect
-                            property bool copied: false
-                            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                            width: copyLabel.implicitWidth + 28; height: 32; radius: 8
-                            color: copied ? Qt.rgba(166/255,227/255,161/255,0.1) : bgHover
-                            border.color: copied ? accentGreen : border; border.width: 1
-                            Text { id: copyLabel; anchors.centerIn: parent; font.pixelSize: 12
-                                text: copyRect.copied ? "✓ Copied!" : "Copy to clipboard"
-                                color: copyRect.copied ? accentGreen : textMuted }
-                            MouseArea {
-                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    clipboardHelper.text = responseText
-                                    clipboardHelper.selectAll()
-                                    clipboardHelper.copy()
-                                    copyRect.copied = true
-                                    copyTimer.restart()
-                                }
+                            Text {
+                                id: responseTextItem
+                                width: responseScroll.availableWidth
+                                text: responseText
+                                font.pixelSize: 14
+                                color: textMain
+                                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                lineHeight: 1.7
                             }
-                            Timer { id: copyTimer; interval: 2000; onTriggered: copyRect.copied = false }
                         }
+
                         Rectangle {
-                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                            width: backLabel.implicitWidth + 20; height: 32; radius: 8
-                            color: backHover.containsMouse ? bgHover : "transparent"
-                            Text { id: backLabel; anchors.centerIn: parent; text: "← back"
-                                font.pixelSize: 12; color: backHover.containsMouse ? textMuted : textFaint }
-                            MouseArea {
-                                id: backHover; anchors.fill: parent
-                                hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: goBack()
+                            visible: view === "response" && !streaming
+                            width: parent.width - 28
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            height: 1
+                            color: Qt.rgba(69/255,71/255,90/255,0.5)
+                        }
+
+                        Item {
+                            visible: view === "response" && !streaming
+                            width: parent.width - 28
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            height: 40
+                            Rectangle {
+                                id: copyRect
+                                property bool copied: false
+                                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                                width: copyLabel.implicitWidth + 28; height: 32; radius: 8
+                                color: copied ? Qt.rgba(166/255,227/255,161/255,0.1) : bgHover
+                                border.color: copied ? accentGreen : border; border.width: 1
+                                Text { id: copyLabel; anchors.centerIn: parent; font.pixelSize: 12
+                                    text: copyRect.copied ? "✓ Copied!" : "Copy to clipboard"
+                                    color: copyRect.copied ? accentGreen : textMuted }
+                                MouseArea {
+                                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        clipboardHelper.text = responseText
+                                        clipboardHelper.selectAll()
+                                        clipboardHelper.copy()
+                                        copyRect.copied = true
+                                        copyTimer.restart()
+                                    }
+                                }
+                                Timer { id: copyTimer; interval: 2000; onTriggered: copyRect.copied = false }
+                            }
+                            Rectangle {
+                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                width: backLabel.implicitWidth + 20; height: 32; radius: 8
+                                color: backHover.containsMouse ? bgHover : "transparent"
+                                Text { id: backLabel; anchors.centerIn: parent; text: "← back"
+                                    font.pixelSize: 12; color: backHover.containsMouse ? textMuted : textFaint }
+                                MouseArea {
+                                    id: backHover; anchors.fill: parent
+                                    hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: goBack()
+                                }
                             }
                         }
                     }
