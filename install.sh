@@ -6,10 +6,11 @@ DEST="$HOME/.local/share/plasma/plasmoids/com.monty.fetchi"
 SERVICE_DIR="$HOME/.config/systemd/user"
 
 echo "→ Installing Fetchi plasmoid to $DEST"
-mkdir -p "$DEST/contents/ui" "$DEST/contents/config"
+mkdir -p "$DEST/contents/ui" "$DEST/contents/config" "$DEST/contents/images"
 cp metadata.json "$DEST/"
 cp contents/ui/main.qml contents/ui/ConfigProfiles.qml "$DEST/contents/ui/"
 cp contents/config/config.qml "$DEST/contents/config/"
+cp contents/images/logo.png "$DEST/contents/images/"
 
 echo "→ Installing systemd user service"
 mkdir -p "$SERVICE_DIR"

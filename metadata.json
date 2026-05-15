@@ -3,7 +3,7 @@
         "Id": "com.monty.fetchi",
         "Name": "Fetchi",
         "Description": "AI assistant widget",
-        "Icon": "applications-science",
+        "Icon": "logo",
         "Version": "0.1",
         "Category": "Utilities",
         "ServiceTypes": ["Plasma/Applet"],

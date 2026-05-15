@@ -107,7 +107,7 @@ def main():
     _qt_app = QApplication(sys.argv)
     _qt_app.setQuitOnLastWindowClosed(False)
 
-    icon_path = Path(__file__).parent.parent / "fetchi.png"
+    icon_path = Path(__file__).parent.parent / "logo.png"
     tray = QSystemTrayIcon(QIcon(str(icon_path)), _qt_app)
 
     menu = QMenu()

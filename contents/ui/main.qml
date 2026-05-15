@@ -7,7 +7,7 @@ import org.kde.kirigami as Kirigami
 PlasmoidItem {
     id: root
 
-    Plasmoid.icon: "applications-science"
+    Plasmoid.icon: Qt.resolvedUrl("../images/logo.png")
     Plasmoid.title: "Fetchi"
     toolTipMainText: "Fetchi"
     toolTipSubText: "AI Assistant"
@@ -18,7 +18,7 @@ PlasmoidItem {
             anchors.centerIn: parent
             width: Math.min(parent.width, parent.height)
             height: width
-            source: "applications-science"
+            source: Qt.resolvedUrl("../images/logo.png")
         }
         MouseArea {
             anchors.fill: parent
@@ -30,7 +30,7 @@ PlasmoidItem {
     fullRepresentation: Item {
         id: fullRep
         implicitWidth: 360
-        implicitHeight: mainColumn.implicitHeight
+        implicitHeight: mainColumn.height
 
         // Colours
         readonly property color bg:           "#1e1e2e"
@@ -127,9 +127,7 @@ PlasmoidItem {
         Rectangle {
             anchors.fill: parent
             color: bg
-            radius: 12
-            border.color: border
-            border.width: 1
+            radius: 6
 
             // Hidden TextEdit used only to push text onto the system clipboard
             TextEdit {
@@ -270,13 +268,13 @@ PlasmoidItem {
                     Rectangle { width: parent.width - 28; height: 1; color: borderFaint; anchors.horizontalCenter: parent.horizontalCenter }
 
                     Item {
-                        width: parent.width; height: textRow.height + 20
+                        width: parent.width; height: 60; implicitHeight: 60
                         Row {
                             id: textRow
-                            anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 10; rightMargin: 10; topMargin: 10 }
+                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 10 }
                             spacing: 8
                             Rectangle {
-                                width: parent.width - 72; height: 64; radius: 10
+                                width: parent.width - 52; height: 44; radius: 10
                                 color: bgDeep
                                 border.color: customInput.activeFocus ? pillLocal : borderFaint
                                 border.width: 1
@@ -287,7 +285,7 @@ PlasmoidItem {
                                     placeholderText: "Ask anything about the selected text…"
                                     placeholderTextColor: textGhost
                                     color: textMain; font.pixelSize: 13
-                                    wrapMode: TextArea.Wrap; padding: 10; leftPadding: 12
+                                    wrapMode: TextArea.Wrap; padding: 8; leftPadding: 12
                                     Keys.onReturnPressed: (event) => {
                                         if (event.modifiers & Qt.ShiftModifier) { event.accepted = false }
                                         else { triggerAction("custom", customInput.text); event.accepted = true }
@@ -295,9 +293,9 @@ PlasmoidItem {
                                 }
                             }
                             Rectangle {
-                                width: 64; height: 64; radius: 10
+                                width: 44; height: 44; radius: 10
                                 color: sendHover.containsMouse ? "#b4befe" : accentBlue
-                                Text { anchors.centerIn: parent; text: "→"; font.pixelSize: 20; color: "#1e1e2e" }
+                                Text { anchors.centerIn: parent; text: "→"; font.pixelSize: 18; color: "#1e1e2e" }
                                 MouseArea {
                                     id: sendHover; anchors.fill: parent
                                     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
