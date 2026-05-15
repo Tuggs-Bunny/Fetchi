@@ -1,14 +1,31 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 ColumnLayout {
     id: root
     spacing: 12
 
     property var profiles: []
+    property string innerColor: "#202326"
 
-    Component.onCompleted: loadProfiles()
+    function isValidHex(s) { return s.length === 7 && s.charAt(0) === "#" }
+
+    Component.onCompleted: {
+        loadProfiles()
+        var xhr = new XMLHttpRequest()
+        xhr.open("GET", "http://127.0.0.1:9876/appearance", true)
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    var data = JSON.parse(xhr.responseText)
+                    if (data.input_color) { root.innerColor = data.input_color; innerField.text = data.input_color }
+                } catch(e) {}
+            }
+        }
+        xhr.send()
+    }
 
     function loadProfiles() {
         var xhr = new XMLHttpRequest()
@@ -123,5 +140,60 @@ ColumnLayout {
                 xhr.send()
             }
         }
+    }
+
+    Rectangle { Layout.fillWidth: true; height: 1; color: "#313244" }
+
+    Label { text: "Appearance"; font.bold: true; font.pixelSize: 13 }
+
+    RowLayout {
+        spacing: 8
+        Label { text: "Inner text box colour:" }
+        Rectangle {
+            width: 20; height: 20; radius: 4
+            color: isValidHex(innerField.text) ? innerField.text : root.innerColor
+            border.color: "#45475a"; border.width: 1
+        }
+        TextField {
+            id: innerField
+            text: root.innerColor
+            placeholderText: "#202326"
+            maximumLength: 7
+            Layout.preferredWidth: 100
+        }
+        Button {
+            text: "Pick…"
+            onClicked: colorPickerDialog.open()
+        }
+        Button {
+            text: "Save"
+            onClicked: {
+                if (!isValidHex(innerField.text)) {
+                    statusLabel.text = "Invalid hex — use #rrggbb"
+                    return
+                }
+                var xhr = new XMLHttpRequest()
+                xhr.open("POST", "http://127.0.0.1:9876/appearance", true)
+                xhr.setRequestHeader("Content-Type", "application/json")
+                xhr.onload = function() {
+                    root.innerColor = innerField.text
+                    statusLabel.text = xhr.status === 200 ? "Saved!" : "Error saving."
+                    clearTimer.restart()
+                }
+                xhr.onerror = function() {
+                    statusLabel.text = "Could not reach Fetchi daemon."
+                    clearTimer.restart()
+                }
+                xhr.send(JSON.stringify({ input_color: innerField.text }))
+            }
+        }
+        Timer { id: clearTimer; interval: 2500; onTriggered: statusLabel.text = "" }
+    }
+
+    ColorDialog {
+        id: colorPickerDialog
+        title: "Pick inner text box colour"
+        selectedColor: isValidHex(innerField.text) ? innerField.text : root.innerColor
+        onAccepted: innerField.text = selectedColor.toString().substring(0, 7)
     }
 }

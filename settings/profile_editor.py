@@ -1,9 +1,10 @@
 import requests
 from PyQt6.QtWidgets import (
     QDialog, QFormLayout, QVBoxLayout, QHBoxLayout,
-    QPushButton, QLineEdit, QComboBox, QColorDialog, QWidget, QLabel,
+    QPushButton, QLineEdit, QComboBox, QColorDialog, QWidget, QLabel, QFrame,
 )
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QPalette
+from PyQt6.QtCore import Qt
 
 from fetchi.profiles import Profile
 
@@ -50,9 +51,25 @@ class ProfileEditor(QDialog):
         self.api_key_edit.setEchoMode(QLineEdit.EchoMode.Password)
         form.addRow(self.api_key_label, self.api_key_edit)
 
-        self.color_btn = QPushButton()
+        color_row = QWidget()
+        color_layout = QHBoxLayout(color_row)
+        color_layout.setContentsMargins(0, 0, 0, 0)
+        self.color_swatch = QFrame()
+        self.color_swatch.setFixedSize(24, 24)
+        self.color_swatch.setFrameShape(QFrame.Shape.Box)
+        pick_btn = QPushButton("Pick…")
+        pick_btn.clicked.connect(self._pick_color)
+        color_layout.addWidget(self.color_swatch)
+        color_layout.addWidget(pick_btn)
+        color_layout.addStretch()
         self._refresh_color_btn()
-        form.addRow("Color:", self.color_btn)
+        form.addRow("Color:", color_row)
+
+        self.error_label = QLabel("")
+        self.error_label.setStyleSheet("color: #f38ba8;")
+        self.error_label.setWordWrap(True)
+        self.error_label.setVisible(False)
+        layout.addWidget(self.error_label)
 
         btn_row = QHBoxLayout()
         save_btn = QPushButton("Save")
@@ -64,7 +81,6 @@ class ProfileEditor(QDialog):
 
         self.type_combo.currentTextChanged.connect(self._on_type_changed)
         self.fetch_btn.clicked.connect(self._fetch_models)
-        self.color_btn.clicked.connect(self._pick_color)
         save_btn.clicked.connect(self._save)
         cancel_btn.clicked.connect(self.reject)
 
@@ -74,14 +90,15 @@ class ProfileEditor(QDialog):
         is_anthropic = type_text.lower() == "anthropic"
         self.url_label.setVisible(not is_anthropic)
         self.url_edit.setVisible(not is_anthropic)
+        self.fetch_btn.setVisible(not is_anthropic)
         self.api_key_label.setVisible(is_anthropic)
         self.api_key_edit.setVisible(is_anthropic)
 
     def _refresh_color_btn(self):
-        self.color_btn.setText(self._color.name())
-        self.color_btn.setStyleSheet(
-            f"background-color: {self._color.name()}; color: {'#000' if self._color.lightness() > 128 else '#fff'};"
-        )
+        palette = self.color_swatch.palette()
+        palette.setColor(QPalette.ColorRole.Window, self._color)
+        self.color_swatch.setAutoFillBackground(True)
+        self.color_swatch.setPalette(palette)
 
     def _pick_color(self):
         color = QColorDialog.getColor(self._color, self, "Pick Profile Color")
@@ -91,20 +108,33 @@ class ProfileEditor(QDialog):
 
     def _fetch_models(self):
         url = self.url_edit.text().rstrip("/")
+        if not url:
+            self._show_error("No URL set.")
+            return
+        self.fetch_btn.setText("Fetching…")
+        self.fetch_btn.setEnabled(False)
+        self.error_label.setVisible(False)
         try:
             resp = requests.get(f"{url}/api/tags", timeout=5)
             resp.raise_for_status()
             data = resp.json()
             models = [m["name"] for m in data.get("models", [])]
         except Exception as e:
-            self.fetch_btn.setText("Error")
-            self.fetch_btn.setToolTip(str(e))
+            self._show_error(str(e))
+            self.fetch_btn.setText("Fetch Models")
+            self.fetch_btn.setEnabled(True)
             return
+        self.fetch_btn.setText("Fetch Models")
+        self.fetch_btn.setEnabled(True)
         current = self.model_combo.currentText()
         self.model_combo.clear()
         self.model_combo.addItems(models)
         if current in models:
             self.model_combo.setCurrentText(current)
+
+    def _show_error(self, msg):
+        self.error_label.setText(msg)
+        self.error_label.setVisible(True)
 
     def _save(self):
         self._profile = Profile(

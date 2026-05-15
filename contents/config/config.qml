@@ -7,4 +7,9 @@ ConfigModel {
         icon: "preferences-system"
         source: "ConfigProfiles.qml"
     }
+    ConfigCategory {
+        name: "Appearance"
+        icon: "preferences-desktop-color"
+        source: "ConfigAppearance.qml"
+    }
 }

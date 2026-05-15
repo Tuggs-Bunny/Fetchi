@@ -10,7 +10,7 @@ from flask import Flask, request, Response, jsonify
 
 from fetchi.selection import get_selected_text
 from fetchi.profiles import load_profiles
-from fetchi.config import load_config
+from fetchi.config import load_config, save_config
 from fetchi.ollama import OllamaStreamer
 from fetchi.anthropic_backend import AnthropicStreamer
 
@@ -64,6 +64,21 @@ def route_ask():
 @flask_app.route("/settings", methods=["GET"])
 def route_settings():
     _bridge.open_settings.emit()
+    return jsonify({"ok": True})
+
+
+@flask_app.route("/appearance", methods=["GET"])
+def route_appearance_get():
+    config = load_config()
+    return jsonify(config.get("appearance", {"input_color": "#13131f"}))
+
+
+@flask_app.route("/appearance", methods=["POST"])
+def route_appearance_post():
+    data = request.get_json(force=True, silent=True) or {}
+    config = load_config()
+    config.setdefault("appearance", {}).update(data)
+    save_config(config)
     return jsonify({"ok": True})
 
 

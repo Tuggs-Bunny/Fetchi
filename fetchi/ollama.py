@@ -8,7 +8,7 @@ class OllamaStreamer:
         try:
             with requests.post(
                 url,
-                json={"model": profile.model, "prompt": prompt, "stream": True},
+                json={"model": profile.model, "prompt": prompt, "stream": True, "system": "You are a concise assistant. Respond in 1-5 sentences maximum. Never use bullet points, headers, or lengthy explanations. Give only the direct answer. If asked to fix text, return only the fixed text with no commentary.", "options": {"num_predict": 300, "temperature": 0.7}},
                 stream=True,
                 timeout=60,
             ) as resp:

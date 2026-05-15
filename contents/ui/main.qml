@@ -34,7 +34,7 @@ PlasmoidItem {
 
         // Colours
         readonly property color bg:           "#1e1e2e"
-        readonly property color bgDeep:       "#13131f"
+        property color bgDeep:       "#202326"
         readonly property color bgHover:      "#2a2a3d"
         readonly property color border:       "#45475a"
         readonly property color borderFaint:  "#313244"
@@ -46,14 +46,47 @@ PlasmoidItem {
         readonly property color accentGreen:  "#a6e3a1"
         readonly property color accentPurple: "#cba6f7"
         readonly property color accentPeach:  "#fab387"
-        readonly property color pillLocal:    "#185FA5"
-        readonly property color pillClaude:   "#534AB7"
-
         // State
-        property string activeMode: "local"
+        property string activeMode: ""
+        property var    profiles:   []
         property string view: "menu"
         property string responseText: ""
         property bool   streaming: false
+
+        function loadTheme() {
+            var xhr = new XMLHttpRequest()
+            xhr.open("GET", "http://127.0.0.1:9876/profiles")
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        var fetched = JSON.parse(xhr.responseText)
+                        fullRep.profiles = fetched
+                        if (fullRep.activeMode === "" && fetched.length > 0)
+                            fullRep.activeMode = fetched[0].name
+                    } catch(e) {}
+                }
+            }
+            xhr.send()
+
+            var axhr = new XMLHttpRequest()
+            axhr.open("GET", "http://127.0.0.1:9876/appearance")
+            axhr.onload = function() {
+                if (axhr.status === 200) {
+                    try {
+                        var a = JSON.parse(axhr.responseText)
+                        if (a.input_color) fullRep.bgDeep = a.input_color
+                    } catch(e) {}
+                }
+            }
+            axhr.send()
+        }
+
+        Component.onCompleted: loadTheme()
+
+        Connections {
+            target: root
+            function onExpandedChanged() { if (root.expanded) fullRep.loadTheme() }
+        }
 
         // ── Backend communication ─────────────────────────────────────────────
 
@@ -72,7 +105,7 @@ PlasmoidItem {
         }
 
         function _streamAsk(prompt) {
-            var profileName = fullRep.activeMode === "claude" ? "Claude" : "Local"
+            var profileName = fullRep.activeMode
             var xhr = new XMLHttpRequest()
             xhr.open("POST", "http://127.0.0.1:9876/ask")
             xhr.setRequestHeader("Content-Type", "application/json")
@@ -126,8 +159,8 @@ PlasmoidItem {
 
         Rectangle {
             anchors.fill: parent
-            color: bg
-            radius: 6
+            color: "transparent"
+            radius: 0
 
             // Hidden TextEdit used only to push text onto the system clipboard
             TextEdit {
@@ -150,33 +183,25 @@ PlasmoidItem {
                         anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 14 }
                         spacing: 6
 
-                        Rectangle {
-                            width: localLabel.implicitWidth + 32; height: 28; radius: 999
-                            color: activeMode === "local" ? pillLocal : bgHover
-                            anchors.verticalCenter: parent.verticalCenter
-                            Text {
-                                id: localLabel; anchors.centerIn: parent; text: "Local"
-                                font.pixelSize: 12; font.weight: Font.DemiBold
-                                color: activeMode === "local" ? "#ffffff" : textFaint
-                            }
-                            MouseArea {
-                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                onClicked: activeMode = "local"
-                            }
-                        }
-
-                        Rectangle {
-                            width: claudeLabel.implicitWidth + 32; height: 28; radius: 999
-                            color: activeMode === "claude" ? pillClaude : bgHover
-                            anchors.verticalCenter: parent.verticalCenter
-                            Text {
-                                id: claudeLabel; anchors.centerIn: parent; text: "Claude"
-                                font.pixelSize: 12; font.weight: Font.DemiBold
-                                color: activeMode === "claude" ? "#ffffff" : textFaint
-                            }
-                            MouseArea {
-                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                onClicked: activeMode = "claude"
+                        Repeater {
+                            model: fullRep.profiles
+                            delegate: Rectangle {
+                                property bool active: fullRep.activeMode === modelData.name
+                                property color pillColor: modelData.color || "#444"
+                                width: pillText.implicitWidth + 32; height: 28; radius: 999
+                                color: active ? pillColor : bgHover
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text {
+                                    id: pillText
+                                    anchors.centerIn: parent
+                                    text: modelData.name
+                                    font.pixelSize: 12; font.weight: Font.DemiBold
+                                    color: active ? "#ffffff" : textFaint
+                                }
+                                MouseArea {
+                                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                    onClicked: fullRep.activeMode = modelData.name
+                                }
                             }
                         }
                     }
@@ -276,7 +301,7 @@ PlasmoidItem {
                             Rectangle {
                                 width: parent.width - 52; height: 44; radius: 10
                                 color: bgDeep
-                                border.color: customInput.activeFocus ? pillLocal : borderFaint
+                                border.color: customInput.activeFocus ? (fullRep.profiles.find(function(p){ return p.name === fullRep.activeMode }) || {color: borderFaint}).color : borderFaint
                                 border.width: 1
                                 TextArea {
                                     id: customInput
@@ -380,7 +405,7 @@ PlasmoidItem {
                                 id: copyRect
                                 property bool copied: false
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                width: copyLabel.implicitWidth + 28; height: 32; radius: 8
+                                width: copyLabel.implicitWidth + 28; height: 32; radius: 999
                                 color: copied ? Qt.rgba(166/255,227/255,161/255,0.1) : bgHover
                                 border.color: copied ? accentGreen : border; border.width: 1
                                 Text { id: copyLabel; anchors.centerIn: parent; font.pixelSize: 12

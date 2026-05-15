@@ -25,6 +25,9 @@ def _default_config():
             },
         ],
         "active_profile": 0,
+        "appearance": {
+            "input_color": "#202326",
+        },
     }
 
 

@@ -11,8 +11,9 @@ class AnthropicStreamer:
         }
         body = {
             "model": profile.model,
-            "max_tokens": 1024,
+            "max_tokens": 300,
             "stream": True,
+            "system": "You are a concise assistant. Respond in 1-5 sentences maximum. Never use bullet points, headers, or lengthy explanations. Give only the direct answer. If asked to fix text, return only the fixed text with no commentary.",
             "messages": [{"role": "user", "content": prompt}],
         }
         try:

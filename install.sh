@@ -8,7 +8,7 @@ SERVICE_DIR="$HOME/.config/systemd/user"
 echo "→ Installing Fetchi plasmoid to $DEST"
 mkdir -p "$DEST/contents/ui" "$DEST/contents/config" "$DEST/contents/images"
 cp metadata.json "$DEST/"
-cp contents/ui/main.qml contents/ui/ConfigProfiles.qml "$DEST/contents/ui/"
+cp contents/ui/main.qml contents/ui/ConfigProfiles.qml contents/ui/ConfigAppearance.qml "$DEST/contents/ui/"
 cp contents/config/config.qml "$DEST/contents/config/"
 cp contents/images/logo.png "$DEST/contents/images/"
 
